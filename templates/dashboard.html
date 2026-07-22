@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Carteira</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-950 min-h-screen text-white" style="font-family: 'Space Mono', monospace;">
+    <div class="max-w-3xl mx-auto py-12 px-4 flex flex-col gap-8">
+
+        <header class="flex justify-between items-center">
+            <h1 class="text-xl">Olá, {{ username }}</h1>
+            <span class="text-white/40 text-sm">carteira de investimentos</span>
+        </header>
+
+        <section class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-[0_0_30px_rgba(34,211,238,0.1)]">
+            <h2 class="text-cyan-400 mb-4">Meus ativos</h2>
+
+            {% if holdings.is_empty() %}
+            <p class="text-white/40 text-sm">Você ainda não possui nenhum ativo. Adicione um abaixo.</p>
+            {% else %}
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-white/40 border-b border-white/10">
+                        <th class="py-2">Ativo</th>
+                        <th class="py-2">Quantidade</th>
+                        <th class="py-2">Valor unitário</th>
+                        <th class="py-2">Valor total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for holding in holdings %}
+                    <tr class="border-b border-white/5">
+                        <td class="py-2">{{ holding.name }}</td>
+                        <td class="py-2">{{ holding.quantity }}</td>
+                        <td class="py-2">R$ {{ holding.unit_value }}</td>
+                        <td class="py-2">R$ {{ holding.total_value }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="mt-4 text-right text-cyan-400 font-bold">
+                Valor total da carteira: R$ {{ total_value }}
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-[0_0_30px_rgba(34,211,238,0.1)]">
+            <h2 class="text-cyan-400 mb-4">Adicionar / atualizar posição</h2>
+
+            <form method="POST" action="/holdings" class="flex flex-col gap-4 sm:flex-row sm:items-end">
+                <div class="flex flex-col gap-1 flex-1">
+                    <label for="asset_id" class="text-white/40 text-xs">Ativo</label>
+                    <select
+                        id="asset_id"
+                        name="asset_id"
+                        required
+                        class="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:border-cyan-400/50 transition-all duration-300"
+                    >
+                        {% for asset in assets %}
+                        <option value="{{ asset.id }}">{{ asset.name }} (R$ {{ asset.unit_value }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label for="quantity" class="text-white/40 text-xs">Quantidade</label>
+                    <input
+                        type="number"
+                        step="0.0001"
+                        min="0"
+                        id="quantity"
+                        name="quantity"
+                        placeholder="0.0"
+                        required
+                        class="w-full sm:w-40 px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-white/30 focus:outline-none focus:border-cyan-400/50 transition-all duration-300"
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="px-4 py-3 bg-cyan-500/20 border border-cyan-400/30 rounded-xl text-cyan-400 font-medium hover:bg-cyan-500/30 hover:shadow-[0_0_20px_rgba(34,211,238,0.3)] active:bg-cyan-500/40 transition-all duration-300"
+                >
+                    salvar
+                </button>
+            </form>
+
+            {% if assets.is_empty() %}
+            <p class="text-white/40 text-sm mt-4">
+                Nenhum ativo cadastrado ainda. Cadastre um via <code>POST /api/assets</code>.
+            </p>
+            {% endif %}
+        </section>
+    </div>
+</body>
+</html>
